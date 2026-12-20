@@ -350,19 +350,19 @@ ${JSON.stringify(tl, null, 1)}
 عندما يكون action = "draft" يجب أن يكون letter كاملاً. وفي الحالات الأخرى اجعل letter = null.`;
   }
 
-  async function callGemini(contents) {
+  async function callGemini(contents, opts = {}) {
     const models = [...new Set([S.model || 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'].filter(Boolean))];
     let lastErr;
     for (const model of models) {
       let r;
       try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.key.trim())}`, {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': (opts.key || S.key).trim() },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt() }] },
+            systemInstruction: { parts: [{ text: opts.system || systemPrompt() }] },
             contents,
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.4 },
+            generationConfig: opts.plain ? { temperature: 0 } : { responseMimeType: 'application/json', temperature: 0.4 },
           }),
         });
       } catch (e) {
@@ -372,7 +372,7 @@ ${JSON.stringify(tl, null, 1)}
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
         const msg = (j.error && j.error.message) || '';
-        if (r.status === 400 && /API key|API_KEY/i.test(msg)) throw new Error('مفتاح Gemini غير صحيح. راجعه في الإعدادات.');
+        if ((r.status === 400 || r.status === 401) && /API key|API_KEY/i.test(msg)) throw new Error('مفتاح Gemini غير صحيح. راجعه في الإعدادات.');
         if (r.status === 403) throw new Error('المفتاح لا يملك صلاحية. أنشئ مفتاحاً جديداً من aistudio.google.com/apikey');
         if (r.status === 429) throw new Error('وصلت للحد المجاني لهذه الدقيقة/اليوم. انتظر قليلاً ثم حاول.');
         if (r.status >= 500) { lastErr = new Error('خادم Gemini مشغول، حاول بعد قليل.'); continue; }
@@ -381,7 +381,7 @@ ${JSON.stringify(tl, null, 1)}
       const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
       const text = parts.filter((p) => !p.thought).map((p) => p.text || '').join('').trim();
       if (!text) { lastErr = new Error('لم يصل رد. حاول مرة ثانية.'); continue; }
-      if (S.model !== model) { S.model = model; saveS(); }
+      if (!opts.key && S.model !== model) { S.model = model; saveS(); }
       return text;
     }
     throw lastErr || new Error('تعذر الاتصال بـ Gemini');
@@ -654,6 +654,19 @@ ${JSON.stringify(tl, null, 1)}
     saveS();
     toast('تم الحفظ');
     if (hadKey !== !!S.key) welcome();
+  });
+
+  $('#testKey').addEventListener('click', async () => {
+    const k = $('#setKey').value.trim();
+    const out = $('#testKeyResult');
+    if (!k) { out.textContent = 'اكتب المفتاح أولاً.'; return; }
+    out.textContent = 'جاري الاختبار…';
+    try {
+      await callGemini([{ role: 'user', parts: [{ text: 'رد بكلمة واحدة: تمام' }] }], { key: k, plain: true, system: 'أجب بكلمة واحدة.' });
+      out.textContent = '✓ المفتاح يعمل والاتصال بـ Gemini ناجح. اضغط حفظ.';
+    } catch (e) {
+      out.textContent = '✗ ' + (e.message || String(e));
+    }
   });
 
   /* ---------- البدء ---------- */
