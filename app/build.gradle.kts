@@ -6,11 +6,11 @@ android {
     namespace = "com.ahmed.mutalaa"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.ahmed.mutalaa"
+        applicationId = "com.ahmed.employeeguide"
         minSdk = 29
         targetSdk = 34
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "3.0"
     }
     // مفتاح توقيع ثابت حتى تتحدث النسخ فوق بعضها بدون حذف التطبيق
     signingConfigs {
