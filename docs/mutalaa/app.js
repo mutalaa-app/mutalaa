@@ -676,13 +676,14 @@ ${JSON.stringify(tl, null, 1)}
     welcome();
     // طلب جاهز قادم من تطبيق دليل الموظف (?q=...)
     try {
+      if (new URLSearchParams(location.search).get('view') === 'settings') { show('settings'); window.history.replaceState(null, '', location.pathname); }
       const q = new URLSearchParams(location.search).get('q');
       if (q && q.trim()) {
         input.value = q.trim().slice(0, 1000);
         input.dispatchEvent(new Event('input'));
         input.focus();
         toast('تمت تعبئة الطلب، راجعه واضغط إرسال');
-        history.replaceState(null, '', location.pathname);
+        window.history.replaceState(null, '', location.pathname);
       }
     } catch (e) {}
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !isAndroid) {
