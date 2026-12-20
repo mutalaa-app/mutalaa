@@ -35,7 +35,7 @@
       var s = l.trim();
       if (!s) { close(); return; }
       if (/^##\s+/.test(s)) { close(); h += '<h3>' + esc(s.replace(/^##\s+/, '')) + '</h3>'; }
-      else if (/^\d+[\.\-\)]\s+/.test(s)) { if (mode !== 'ol') { close(); h += '<ol class="steps">'; mode = 'ol'; } h += '<li>' + esc(s.replace(/^\d+[\.\-\)]\s+/, '')) + '</li>'; }
+      else if (/^\d+[\.\-\)]\s+/.test(s)) { if (mode !== 'ol') { close(); var n0 = parseInt(s, 10); h += '<ol class="steps"' + (n0 > 1 ? ' start="' + n0 + '" style="counter-reset:s ' + (n0 - 1) + '"' : '') + '>'; mode = 'ol'; } h += '<li>' + esc(s.replace(/^\d+[\.\-\)]\s+/, '')) + '</li>'; }
       else if (/^[-•*]\s+/.test(s)) { if (mode !== 'ul') { close(); h += '<ul>'; mode = 'ul'; } h += '<li>' + esc(s.replace(/^[-•*]\s+/, '')) + '</li>'; }
       else { close(); h += '<p>' + esc(s) + '</p>'; }
     });
@@ -48,7 +48,7 @@
   }
   function head(sub, title, search) {
     return '<header class="top"><div class="org">' + esc(sub) + '</div><h1>' + IC.book + esc(title) + '</h1>' +
-      (search ? '<label class="search">' + IC.search + '<input id="q" type="search" placeholder="ابحث: إجازة، عقوبة، مطالعة…" value="' + esc(S.q) + '"></label>' : '') + '</header>';
+      (search ? '<label class="search">' + IC.search + '<input id="q" type="search" placeholder="ابحث: إجازة، نقل، المادة 43…" value="' + esc(S.q) + '"></label>' : '') + '</header>';
   }
   var MUT_TILE = '<a class="tile wide seal" href="' + MUT + '"><div class="ic">' + IC.write + '</div><div><b>إنشاء مطالعة أو كتاب رسمي</b><br><span>ملف Word بترويسة دائرتك خلال دقيقة</span></div></a>';
 
